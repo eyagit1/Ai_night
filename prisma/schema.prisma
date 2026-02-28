@@ -1,0 +1,79 @@
+// TimeWalk AI - Prisma Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Location {
+  id          String   @id @default(cuid())
+  name        String
+  country     String?
+  region      String?
+  latitude    Float?
+  longitude   Float?
+  placeType   String?
+  timePeriods   TimePeriod[]
+  events        HistoricalEvent[]
+  journeys      TimeJourney[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([name])
+  @@index([country])
+}
+
+model TimePeriod {
+  id          String   @id @default(cuid())
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  year        Int
+  era         String?
+  description String?
+  sceneImageUrl  String?
+  narrative      String?
+  architecture   String?
+  population     String?
+  keyEvents      String?
+  atmosphere     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([locationId])
+  @@index([year])
+}
+
+model HistoricalEvent {
+  id          String   @id @default(cuid())
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  year        Int
+  eventType   String?
+  significance String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([locationId])
+  @@index([year])
+}
+
+model TimeJourney {
+  id          String   @id @default(cuid())
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  startYear   Int
+  endYear     Int
+  yearsVisited String?
+  familyPhotos  String?
+  personalNotes String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([locationId])
+}
